@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  # Video Server (Ultra-Low Latency via MediaMTX)
+  mediamtx-video:
+    image: bluenviron/mediamtx:latest
+    container_name: remote-vj-video
+    restart: unless-stopped
+    network_mode: "host" # host mode has best perfomance for udp
+    environment:
+      - MTX_PROTOCOLS=tcp,udp
+      - MTX_SRT_ADDRESS=:8890
+
+      - MTX_PATHS_ALL_PUBLISHUSER=admin
+      - MTX_PATHS_ALL_PUBLISHPASS=SecureVideoPass123!
+      - MTX_PATHS_ALL_READUSER=admin
+      - MTX_PATHS_ALL_READPASS=SecureVideoPass123!
+
+  # Audio Relay (Secure SRT to SRT)
+  ffmpeg-audio-relay:
+    image: jrottenberg/ffmpeg:6.0-scratch
+    container_name: remote-vj-audio
+    restart: unless-stopped
+    ports:
+      - "9999:9999/udp"
+      - "10000:10000/udp"
+
+    command: >
+      -v warning
+      -i "srt://0.0.0.0:9999?mode=listener&latency=200&passphrase=SecureAudioPass123!&pbkeylen=32"
+      -c:a copy
+      -f mpegts 
+      "srt://0.0.0.0:10000?mode=listener&latency=200&passphrase=SecureAudioPass123!&pbkeylen=32"

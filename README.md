@@ -1,2 +1,1 @@
-# nginx-rtmp-streaming-server
-Live streaming server using NGINX RTMP with FFmpeg for audio/video processing and stream delivery.
+srt://192.168.1.100:9999?streamid=read:live&passphrase=SecureAudioPass123!&latency=800
